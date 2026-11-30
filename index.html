@@ -10,8 +10,8 @@
             background-color: #0b0b0b; 
             color: #ffffff;
             font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-            display: flex; justify-content: center; align-items: flex-start; 
-            height: auto; overflow: hidden;
+            display: flex; justify-content: center; align-items: center; 
+            min-height: 100vh; overflow: hidden;
             position: relative;
             border-top: 1.5px solid #3598db;
             box-shadow: 0 -8px 25px rgba(53, 152, 219, 0.15);
@@ -98,7 +98,7 @@
             font-size: 9.5px; margin-bottom: 5px; color: #d0d0d0; text-transform: uppercase;
             letter-spacing: 0.2px; line-height: 1.2; font-weight: 500;
         }
-        #nb-win, #nb-tgt {
+        #nb-win, #nb-tgt, .nb-dato {
             color: #ffffff;
             font-weight: 700;
         }
@@ -171,8 +171,8 @@
 </head>
 <body>
     <div class="timer-container">
-        <div class="titulo"><span class="nubo-live-dot"></span>Envío en el día 🚀 ➝ Recibilo <span id="nb-day">HOY</span></div>
-        <div class="subtitulo">Lo recibís entre las <span id="nb-win">00:00 y 00:00HS</span> del <span id="nb-tgt">DIA</span> si pedís antes de:</div>
+        <div class="titulo"><span class="nubo-live-dot"></span><span id="nb-tit">Envío en el día 🚀 ➝ Recibilo</span> <span id="nb-day">HOY</span></div>
+        <div class="subtitulo">Calculando próximo envío...</div>
         <div class="countdown-wrapper">
             <div class="bloque-tiempo">
                 <div class="digitos-container">
@@ -233,7 +233,8 @@
                 }
 
                 function actualizarTimer() {
-                    const ahora = new Date();
+                    // Siempre hora de Argentina, sin importar el reloj del celular del cliente
+                    const ahora = new Date(new Date().toLocaleString('en-US', { timeZone: 'America/Argentina/Buenos_Aires' }));
                     const diaActual = ahora.getDay();
                     const horaActualDecimal = ahora.getHours() + (ahora.getMinutes() / 60);
                     
@@ -259,7 +260,7 @@
 
                     let horaCorteObjetivo = parseFloat(HORARIOS[diaObjetivo]);
                     
-                    let targetDate = new Date();
+                    let targetDate = new Date(ahora);
                     targetDate.setDate(ahora.getDate() + diasSumados);
                     targetDate.setHours(Math.floor(horaCorteObjetivo), Math.round((horaCorteObjetivo % 1) * 60), 0, 0);
                     
@@ -282,12 +283,25 @@
                         if (diasSumados >= 2) textoBadge = "EL " + nombresDias[diaObjetivo];
                         
                         document.getElementById('nb-day').innerText = textoBadge;
-                        document.getElementById('nb-tgt').innerText = nombresDias[diaObjetivo];
+                        document.getElementById('nb-tit').innerText = diasSumados === 0 ? 'Envío en el día 🚀 ➝ Recibilo' : 'Próximo envío 🚀 ➝';
                         
                         // Los textos visuales siguen tomando la hora del JSON original
                         let horaInicio = formatearHora(horaCorteObjetivo);
                         let horaFin = formatearHora(horaCorteObjetivo + 3);
-                        document.getElementById('nb-win').innerText = horaInicio + " y " + horaFin + "HS";
+                        let ventana = '<span class="nb-dato">' + horaInicio + ' y ' + horaFin + 'HS</span>';
+
+                        // Si falta mucho para el corte (mas de 12 hs), no mostramos la cuenta regresiva
+                        const mostrarContador = diff <= 12 * 60 * 60 * 1000;
+                        document.querySelector('.countdown-wrapper').style.display = mostrarContador ? 'flex' : 'none';
+
+                        const sub = document.querySelector('.subtitulo');
+                        if (diasSumados === 0) {
+                            sub.innerHTML = 'Lo recibís <span class="nb-dato">hoy</span> entre las ' + ventana + ' si pedís antes de:';
+                        } else if (mostrarContador) {
+                            sub.innerHTML = 'Lo recibís <span class="nb-dato">' + textoBadge.toLowerCase() + '</span> entre las ' + ventana + ' si pedís antes de:';
+                        } else {
+                            sub.innerHTML = 'Pedí ahora y lo recibís <span class="nb-dato">' + textoBadge.toLowerCase() + '</span> entre las ' + ventana;
+                        }
                     }
                 }
                 
