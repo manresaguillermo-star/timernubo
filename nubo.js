@@ -51,7 +51,7 @@
     var d=document.getElementById("nubo-ficha-trust");
     if(!d){d=document.createElement("div");d.id="nubo-ficha-trust";
       d.innerHTML=
-        '<p class="nb-envio"><i>\ud83d\ude80</i><span><span id="nb-envio-txt"></span><span class="nb-zonas">Cipolletti, Neuqu\u00e9n, Plottier y F. Oro</span></span></p>'+
+        '<p class="nb-envio"><i>\ud83d\ude80</i><span><span id="nb-envio-txt"></span><span class="nb-zonas">Cipolletti, Neuqu\u00e9n y F. Oro</span></span></p>'+
         '<p><i>\ud83d\udcb5</i><span><span class="nb-neg">Pod\u00e9s pagar al recibir</span> tu pedido</span></p>'+
         '<p><i>\u2753</i><span>\u00bfDudas? <a href="/#nubo-faq">Mir\u00e1 las preguntas frecuentes o contactanos</a></span></p>';
       form.parentNode.insertBefore(d,form.nextSibling);}
