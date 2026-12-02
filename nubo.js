@@ -71,3 +71,35 @@
   fetch("https://manresaguillermo-star.github.io/timernubo/horarios.json?t="+Date.now()).then(function(r){return r.json();}).then(function(j){H=j;pintar();setInterval(pintar,30000);});
   if(document.readyState==="complete")setTimeout(irAlFaq,400);else window.addEventListener("load",function(){setTimeout(irAlFaq,400);});
 })();
+
+/* 3. Horario de entrega en el checkout, arriba de las opciones de "Envíos en el día" */
+(function(){
+  var DIAS=["domingo","lunes","martes","miércoles","jueves","viernes","sábado"],H=null;
+  function ahoraAR(){return new Date(new Date().toLocaleString("en-US",{timeZone:"America/Argentina/Buenos_Aires"}));}
+  function hhmm(d){return String(Math.floor(d)).padStart(2,"0")+":"+String(Math.round((d%1)*60)).padStart(2,"0");}
+  function calcular(){
+    var now=ahoraAR(),dia=now.getDay(),hora=now.getHours()+now.getMinutes()/60,suma=0,obj=dia,lim=parseFloat(H[dia]);
+    if(lim===0||hora>=lim-20/60){suma=1;obj=(dia+1)%7;while(parseFloat(H[obj])===0){suma++;obj=(obj+1)%7;}}
+    var corte=parseFloat(H[obj]);
+    return {suma:suma,dia:DIAS[obj],desde:hhmm(corte),hasta:hhmm(corte+3),limite:hhmm(corte-20/60)};
+  }
+  function texto(){
+    var r=calcular(),cuando=r.suma===0?"hoy":(r.suma===1?"mañana":"el "+r.dia);
+    var antes=r.suma===0?"si confirmás antes de las "+r.limite:"(pedidos hasta "+(r.suma===1?"mañana":"el "+r.dia)+" "+r.limite+")";
+    return '🚀 Lo recibís <span class="nb-neg">'+cuando+' entre '+r.desde+' y '+r.hasta+' h</span> '+antes+'<span class="nb-sub">Después de confirmar te escribimos por WhatsApp para coordinar.</span>';
+  }
+  function pintarCheckout(){
+    if(!H)return;var lista=document.querySelector(".checkout__shipment-result-list--other");if(!lista)return;
+    var el=document.getElementById("nubo-checkout-envio");
+    if(!el||el.nextElementSibling!==lista){if(el)el.remove();el=document.createElement("div");el.id="nubo-checkout-envio";lista.parentNode.insertBefore(el,lista);}
+    var n=texto();if(el.innerHTML!==n)el.innerHTML=n;
+  }
+  if(location.pathname.indexOf("/checkout")!==0)return;
+  var css=document.createElement("style");
+  css.textContent="#nubo-checkout-envio{margin:6px 0 10px;padding:10px 12px;border-radius:10px;background:#0b0b0b;color:#fff;border:1px solid #3598db;font:14px/1.4 Roboto,sans-serif}#nubo-checkout-envio .nb-neg{color:#5fb8f5;font-weight:700}#nubo-checkout-envio .nb-sub{display:block;font-size:12px;color:#a5a5a5;margin-top:4px}";
+  document.head.appendChild(css);
+  fetch("https://manresaguillermo-star.github.io/timernubo/horarios.json?t="+Date.now()).then(function(r){return r.json();}).then(function(j){
+    H=j;pintarCheckout();setInterval(pintarCheckout,30000);
+    new MutationObserver(pintarCheckout).observe(document.body,{childList:true,subtree:true});
+  });
+})();
