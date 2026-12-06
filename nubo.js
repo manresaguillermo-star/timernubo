@@ -44,7 +44,7 @@
     var r=calcular(),h=Math.floor(r.ms/36e5),m=Math.floor(r.ms%36e5/6e4),falta=(h>0?h+" h ":"")+m+" min";
     var cuando=r.suma===0?"hoy":(r.suma===1?"ma\u00f1ana":"el "+r.dia);
     var limite=r.suma===0?"antes de las "+r.limite:(r.suma===1?"antes de ma\u00f1ana "+r.limite:"antes del "+r.dia+" "+r.limite);
-    return 'Lo recib\u00eds <span class="nb-neg">'+cuando+' entre '+r.desde+' y '+r.hasta+' h</span> si ped\u00eds '+limite+' <span class="nb-falta">(faltan '+falta+')</span>';
+    return 'Lo recib\u00eds <span class="nb-neg">'+cuando+' entre '+r.desde+' y '+r.hasta+' h</span> si ped\u00eds envío '+limite+' <span class="nb-falta">(faltan '+falta+')</span>';
   }
   function pintar(){
     var form=document.getElementById("add_to_cart-form");if(!form)return;
