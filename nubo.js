@@ -89,9 +89,17 @@
     return '🚀 Lo recibís <span class="nb-neg">'+cuando+' entre '+r.desde+' y '+r.hasta+' h</span> '+antes+'<span class="nb-sub">Después de confirmar te escribimos por WhatsApp para coordinar.</span>';
   }
   function pintarCheckout(){
-    if(!H)return;var lista=document.querySelector(".checkout__shipment-result-list--other");if(!lista)return;
+    if(!H)return;
+    /* Lista completa abierta: el recuadro va arriba de "Envios en el dia" */
+    var ancla=document.querySelector(".checkout__shipment-result-list--other");
+    /* Lista plegada despues de elegir: va arriba de la opcion elegida, si es un envio en el dia */
+    if(!ancla){
+      var r=document.querySelector("input.shipment_option_radio:checked"),li=r&&r.closest("li");
+      if(li&&li.querySelector('img[src*="custom-shipment-icon"]'))ancla=r.closest(".checkout__shipment-result-list");
+    }
     var el=document.getElementById("nubo-checkout-envio");
-    if(!el||el.nextElementSibling!==lista){if(el)el.remove();el=document.createElement("div");el.id="nubo-checkout-envio";lista.parentNode.insertBefore(el,lista);}
+    if(!ancla){if(el)el.remove();return;}
+    if(!el||el.nextElementSibling!==ancla){if(el)el.remove();el=document.createElement("div");el.id="nubo-checkout-envio";ancla.parentNode.insertBefore(el,ancla);}
     var n=texto();if(el.innerHTML!==n)el.innerHTML=n;
   }
   if(location.pathname.indexOf("/checkout")!==0)return;
