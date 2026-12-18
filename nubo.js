@@ -72,9 +72,8 @@
   if(document.readyState==="complete")setTimeout(irAlFaq,400);else window.addEventListener("load",function(){setTimeout(irAlFaq,400);});
 })();
 
-/* 3. Checkout: en cada opcion de "Envios en el dia", el texto de la opcion se reemplaza por el horario de entrega */
+/* 3. Opciones de "Envios en el dia" (carrito lateral y checkout): el texto de la opcion se reemplaza por el horario de entrega */
 (function(){
-  if(location.pathname.indexOf("/checkout")!==0)return;
   var DIAS=["domingo","lunes","martes","miércoles","jueves","viernes","sábado"],H=null;
   function ahoraAR(){return new Date(new Date().toLocaleString("en-US",{timeZone:"America/Argentina/Buenos_Aires"}));}
   function hhmm(d){return String(Math.floor(d)).padStart(2,"0")+":"+String(Math.round((d%1)*60)).padStart(2,"0");}
@@ -92,17 +91,19 @@
   function pintar(){
     if(!H)return;
     var n=texto();
-    document.querySelectorAll(".checkout__shipment-result-list-item").forEach(function(li){
-      if(!li.querySelector('img[src*="custom-shipment-icon"]'))return;
-      var desc=li.querySelector(".checkout__shipment-result-item-info-description");if(!desc)return;
-      var box=li.querySelector(".nubo-opc-envio");
-      if(!box){box=document.createElement("div");box.className="nubo-opc-envio";desc.parentNode.insertBefore(box,desc.nextSibling);}
+    /* Cada opcion de envio en el dia usa el icono "custom-shipment-icon" (el correo y los puntos de retiro usan otros) */
+    document.querySelectorAll('img[src*="custom-shipment-icon"]').forEach(function(img){
+      var item=img.parentElement,desc=null;
+      while(item&&item!==document.body){desc=item.querySelector('[class*="shipment-result-item-info-description"]');if(desc)break;item=item.parentElement;}
+      if(!desc)return;
+      if(desc.style.display!=="none")desc.style.display="none";
+      var box=desc.nextElementSibling;
+      if(!box||!box.classList.contains("nubo-opc-envio")){box=document.createElement("div");box.className="nubo-opc-envio";desc.parentNode.insertBefore(box,desc.nextSibling);}
       if(box.innerHTML!==n)box.innerHTML=n;
     });
   }
   var css=document.createElement("style");
-  css.textContent=".checkout__shipment-result-list-item:has(img[src*='custom-shipment-icon']) .checkout__shipment-result-item-info-description{display:none !important}"+
-    ".nubo-opc-envio{margin-top:6px;padding:8px 10px;border-radius:8px;background:#0b0b0b;color:#fff;border:1px solid #3598db;font:13px/1.35 Roboto,sans-serif}"+
+  css.textContent=".nubo-opc-envio{margin-top:6px;padding:8px 10px;border-radius:8px;background:#0b0b0b;color:#fff;border:1px solid #3598db;font:13px/1.35 Roboto,sans-serif;text-align:left}"+
     ".nubo-opc-envio .nb-neg{color:#5fb8f5;font-weight:700}.nubo-opc-envio .nb-sub{display:block;font-size:11.5px;color:#a5a5a5;margin-top:3px}";
   document.head.appendChild(css);
   fetch("https://manresaguillermo-star.github.io/timernubo/horarios.json?t="+Date.now()).then(function(r){return r.json();}).then(function(j){
