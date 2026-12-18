@@ -72,8 +72,9 @@
   if(document.readyState==="complete")setTimeout(irAlFaq,400);else window.addEventListener("load",function(){setTimeout(irAlFaq,400);});
 })();
 
-/* 3. Horario de entrega en el checkout, arriba de las opciones de "Envíos en el día" */
+/* 3. Checkout: en cada opcion de "Envios en el dia", el texto de la opcion se reemplaza por el horario de entrega */
 (function(){
+  if(location.pathname.indexOf("/checkout")!==0)return;
   var DIAS=["domingo","lunes","martes","miércoles","jueves","viernes","sábado"],H=null;
   function ahoraAR(){return new Date(new Date().toLocaleString("en-US",{timeZone:"America/Argentina/Buenos_Aires"}));}
   function hhmm(d){return String(Math.floor(d)).padStart(2,"0")+":"+String(Math.round((d%1)*60)).padStart(2,"0");}
@@ -85,29 +86,27 @@
   }
   function texto(){
     var r=calcular(),cuando=r.suma===0?"hoy":(r.suma===1?"mañana":"el "+r.dia);
-    var antes=r.suma===0?"si confirmás antes de las "+r.limite:"(pedidos hasta "+(r.suma===1?"mañana":"el "+r.dia)+" "+r.limite+")";
-    return '🚀 Lo recibís <span class="nb-neg">'+cuando+' entre '+r.desde+' y '+r.hasta+' h</span> '+antes+'<span class="nb-sub">Después de confirmar te escribimos por WhatsApp para coordinar.</span>';
+    var antes=r.suma===0?"Pedí antes de las "+r.limite:"Pedidos hasta "+(r.suma===1?"mañana":"el "+r.dia)+" "+r.limite;
+    return '🚀 Lo recibís <span class="nb-neg">'+cuando+' entre '+r.desde+' y '+r.hasta+' h</span><span class="nb-sub">'+antes+' · te escribimos por WhatsApp para coordinar</span>';
   }
-  function pintarCheckout(){
+  function pintar(){
     if(!H)return;
-    /* Lista completa abierta: el recuadro va arriba de "Envios en el dia" */
-    var ancla=document.querySelector(".checkout__shipment-result-list--other");
-    /* Lista plegada despues de elegir: va arriba de la opcion elegida, si es un envio en el dia */
-    if(!ancla){
-      var r=document.querySelector("input.shipment_option_radio:checked"),li=r&&r.closest("li");
-      if(li&&li.querySelector('img[src*="custom-shipment-icon"]'))ancla=r.closest(".checkout__shipment-result-list");
-    }
-    var el=document.getElementById("nubo-checkout-envio");
-    if(!ancla){if(el)el.remove();return;}
-    if(!el||el.nextElementSibling!==ancla){if(el)el.remove();el=document.createElement("div");el.id="nubo-checkout-envio";ancla.parentNode.insertBefore(el,ancla);}
-    var n=texto();if(el.innerHTML!==n)el.innerHTML=n;
+    var n=texto();
+    document.querySelectorAll(".checkout__shipment-result-list-item").forEach(function(li){
+      if(!li.querySelector('img[src*="custom-shipment-icon"]'))return;
+      var desc=li.querySelector(".checkout__shipment-result-item-info-description");if(!desc)return;
+      var box=li.querySelector(".nubo-opc-envio");
+      if(!box){box=document.createElement("div");box.className="nubo-opc-envio";desc.parentNode.insertBefore(box,desc.nextSibling);}
+      if(box.innerHTML!==n)box.innerHTML=n;
+    });
   }
-  if(location.pathname.indexOf("/checkout")!==0)return;
   var css=document.createElement("style");
-  css.textContent="#nubo-checkout-envio{margin:6px 0 10px;padding:10px 12px;border-radius:10px;background:#0b0b0b;color:#fff;border:1px solid #3598db;font:14px/1.4 Roboto,sans-serif}#nubo-checkout-envio .nb-neg{color:#5fb8f5;font-weight:700}#nubo-checkout-envio .nb-sub{display:block;font-size:12px;color:#a5a5a5;margin-top:4px}";
+  css.textContent=".checkout__shipment-result-list-item:has(img[src*='custom-shipment-icon']) .checkout__shipment-result-item-info-description{display:none !important}"+
+    ".nubo-opc-envio{margin-top:6px;padding:8px 10px;border-radius:8px;background:#0b0b0b;color:#fff;border:1px solid #3598db;font:13px/1.35 Roboto,sans-serif}"+
+    ".nubo-opc-envio .nb-neg{color:#5fb8f5;font-weight:700}.nubo-opc-envio .nb-sub{display:block;font-size:11.5px;color:#a5a5a5;margin-top:3px}";
   document.head.appendChild(css);
   fetch("https://manresaguillermo-star.github.io/timernubo/horarios.json?t="+Date.now()).then(function(r){return r.json();}).then(function(j){
-    H=j;pintarCheckout();setInterval(pintarCheckout,30000);
-    new MutationObserver(pintarCheckout).observe(document.body,{childList:true,subtree:true});
+    H=j;pintar();setInterval(pintar,30000);
+    new MutationObserver(pintar).observe(document.body,{childList:true,subtree:true});
   });
 })();
