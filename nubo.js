@@ -87,7 +87,7 @@
   function texto(){
     var r=calcular(),cuando=r.suma===0?"hoy":(r.suma===1?"mañana":"el "+r.dia);
     var antes=r.suma===0?"Pedí antes de las "+r.limite:"Pedidos hasta "+(r.suma===1?"mañana":"el "+r.dia)+" "+r.limite;
-    return '🚀 Lo recibís <span class="nb-neg">'+cuando+' entre '+r.desde+' y '+r.hasta+' h</span><span class="nb-sub">'+antes+' · te escribimos por WhatsApp para coordinar</span>';
+    return '🚀 Lo recibís <span class="nb-neg">'+cuando+' entre '+r.desde+' y '+r.hasta+' h</span><span class="nb-sub">'+antes+' · te escribimos por WhatsApp para confirmar</span>';
   }
   function pintar(){
     if(!H)return;
